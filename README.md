@@ -29,7 +29,7 @@ Run it as your own user, not with `sudo`: the script asks for your password when
 1. Updates and upgrades the system packages.
 2. Installs the tools listed below.
 3. Adds your user to the `docker`, `libvirt` and `kvm` groups, so that you can use containers and virtual machines without `sudo`.
-4. Installs the MesloLGS Nerd Font (`fonts.sh`).
+4. Installs the MesloLGS and FiraCode Nerd Fonts (`fonts.sh`).
 5. Clones the dotfiles into `~/dotfiles` and links them with Stow (`dotfiles.sh`).
 
 > **Security:** membership in the `docker` group is equivalent to root access. Ports published by a container also bypass `ufw` rules.
@@ -95,7 +95,7 @@ If `~/dotfiles` already exists, the script does not update it. Run `git pull` th
 | `run.sh` | Entry point |
 | `packages.conf` | Package lists |
 | `utils.sh` | Install functions |
-| `fonts.sh` | MesloLGS Nerd Font |
+| `fonts.sh` | MesloLGS and FiraCode Nerd Fonts |
 | `dotfiles.sh` | Clones and links the dotfiles |
 | `ruby.sh` | Optional: installs rbenv. `run.sh` does not call it, because mise also manages Ruby |
 

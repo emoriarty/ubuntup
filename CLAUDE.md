@@ -14,7 +14,7 @@ The codebase follows a modular bash scripting architecture:
 - **packages.conf**: Configuration file defining package arrays (SYSTEM_UTILS, DEV_TOOLS, VIRTUALIZATION_TOOLS, EXTENDED_DEV_TOOLS)
 - **utils.sh**: Utility functions library containing installation helpers
 - **dotfiles.sh**: Manages dotfiles installation via stow from the emoriarty/dotfiles repository
-- **fonts.sh**: Installs MesloLGS Nerd Font
+- **fonts.sh**: Installs the MesloLGS and FiraCode Nerd Fonts (Alacritty uses FiraCode)
 - **ruby.sh**: Optional, sets up rbenv and ruby-build. `run.sh` does not call it because mise also manages Ruby
 
 ### Package Installation Strategy
