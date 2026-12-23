@@ -6,7 +6,9 @@ REPO_DIR="$HOME/dotfiles"
 STOW_PACKAGES=(nvim tmux editorconfig starship alacritty bash_ubuntu)
 
 if [ -d "$REPO_DIR" ]; then
-  echo "Repository '$REPO_DIR' already exists. Skipping clone"
+  echo "Updating $REPO_DIR..."
+  # Never touch local changes: if they get in the way, keep them and go on
+  git -C "$REPO_DIR" pull --ff-only || echo "⚠️ $REPO_DIR was not updated. Check it with: git -C $REPO_DIR status"
 else
   git clone "$REPO_URL" "$REPO_DIR"
 fi
@@ -29,5 +31,5 @@ backup_conflicts() {
 
 for package in "${STOW_PACKAGES[@]}"; do
   backup_conflicts "$package"
-  stow --dir="$REPO_DIR" --target="$HOME" "$package"
+  stow --restow --dir="$REPO_DIR" --target="$HOME" "$package"
 done

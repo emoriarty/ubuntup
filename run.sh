@@ -41,6 +41,12 @@ fi
 
 source packages.conf
 
+# Ask first, so that the rest can run unattended
+configure_git_identity
+
+# Finish package installs that a previous run left halfway
+sudo dpkg --configure -a
+
 # Update APT
 echo "Updating apt..."
 sudo apt update
@@ -55,6 +61,8 @@ install_package "${SYSTEM_UTILS[@]}"
 install_package "${DEV_TOOLS[@]}"
 install_package "${VIRTUALIZATION_TOOLS[@]}"
 install_extended_package "${EXTENDED_DEV_TOOLS[@]}"
+install_mise_tools "${MISE_TOOLS[@]}"
+install_mise_languages "${MISE_LANGUAGES[@]}"
 
 # Clean up APT
 sudo apt clean
@@ -63,11 +71,13 @@ add_user_to_lab_groups
 
 bash fonts.sh
 bash dotfiles.sh
+bash settings.sh
+bash plugins.sh
 
 cat << "EOF"
 
 ✅ Setup finished. Remaining manual steps:
-  1. Log out and back in to apply the docker, libvirt and kvm groups
+  1. Restart to apply the docker, libvirt and kvm groups
   2. Run "sudo tailscale up --ssh" to join your tailnet and allow SSH from it
   3. Run "kvm-ok" to check that virtualization is enabled in the BIOS
 
