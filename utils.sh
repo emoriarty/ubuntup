@@ -117,6 +117,23 @@ function install_1password() {
   sudo apt install -y 1password
 }
 
+# https://code.claude.com/docs/en/setup#install-with-linux-package-managers
+function install_claude() {
+  sudo install -dm 755 /etc/apt/keyrings
+  sudo curl -fsSL https://downloads.claude.ai/keys/claude-code.asc -o /etc/apt/keyrings/claude-code.asc
+  echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-code.list > /dev/null
+  sudo apt update
+  sudo apt install -y claude-code
+}
+
+# https://code.claude.com/docs/en/desktop-linux
+function install_claude-desktop() {
+  sudo curl -fsSL https://downloads.claude.ai/claude-desktop/key.asc -o /usr/share/keyrings/claude-desktop-archive-keyring.asc
+  echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-desktop.list > /dev/null
+  sudo apt update
+  sudo apt install -y claude-desktop
+}
+
 # Prints the Ubuntu release codename, also on derivatives such as Linux Mint
 function ubuntu_codename() {
   (. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")

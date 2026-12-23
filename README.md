@@ -34,7 +34,8 @@ These steps need your accounts or a decision from you, so `run.sh` does not do t
 
 6. **Install the tmux plugins:** open tmux and press `Ctrl+s`, then `I`.
 7. **Prepare Neovim:** follow the [Neovim steps in the dotfiles](https://github.com/emoriarty/dotfiles#neovim).
-8. **Try herdr:** run `herdr` in a new terminal. Alacritty opens tmux, so herdr runs inside it there.
+8. **Sign in to Claude:** run `claude` and follow the link. Then see [Talk to Claude](#talk-to-claude) and [Remote access from Claude](#from-claude).
+9. **Try herdr:** run `herdr` in a new terminal. Alacritty opens tmux, so herdr runs inside it there.
 
 ## Remote access
 
@@ -74,10 +75,20 @@ Tailscale may ask you to confirm in the browser. On a computer where you cannot 
 
 Claude's cloud sessions do not use SSH. They reach this machine through Remote Control, which makes only outgoing connections:
 
-1. Install [Claude Desktop for Linux](https://code.claude.com/docs/en/desktop-linux) and sign in.
+1. Open Claude Desktop and sign in.
 2. In **Settings > Claude Code > Remote Control**, turn it on and add the folders that Claude may work in.
 
 Without a desktop, run `claude remote-control` in the project folder instead. See the [Remote Control documentation](https://code.claude.com/docs/en/remote-control).
+
+## Talk to Claude
+
+Claude Code can turn your speech into text. You need a microphone connected to this machine, because dictation does not work over SSH.
+
+1. Open **Settings > Sound > Input**, choose the microphone and check that the level moves when you speak.
+2. Run `claude`, open `/config` and set the language to the one you speak. The default is English.
+3. Type `/voice tap`. With an empty prompt, press space, speak, and press space again to send.
+
+Anthropic's servers transcribe the audio. See the [voice dictation documentation](https://code.claude.com/docs/en/voice-dictation).
 
 ## What `run.sh` does
 
@@ -111,6 +122,8 @@ Without a desktop, run `claude remote-control` in the project folder instead. Se
 | Tool | Purpose |
 | --- | --- |
 | git and lazygit | Version control, and a terminal UI for it |
+| Claude Code | Claude in the terminal, from the stable channel; the command is `claude` |
+| Claude Desktop | Claude as a desktop app, in beta for Linux |
 | mise | Language versions, environment variables and tasks |
 | PostgreSQL and SQLite | Databases |
 | build-essential, pkg-config and `-dev` libraries | Compile programs and languages such as Ruby or Python |
