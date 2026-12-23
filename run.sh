@@ -22,6 +22,9 @@ print_logo
 # Exit on any error
 set -e
 
+# Allow running the script from any directory
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 # Source the package list
 if [ ! -f "utils.sh" ]; then
   echo "Error: utils.sh not found!"
@@ -50,7 +53,21 @@ sudo apt upgrade -y
 echo "Installing packages..."
 install_package "${SYSTEM_UTILS[@]}"
 install_package "${DEV_TOOLS[@]}"
+install_package "${VIRTUALIZATION_TOOLS[@]}"
 install_extended_package "${EXTENDED_DEV_TOOLS[@]}"
 
 # Clean up APT
 sudo apt clean
+
+add_user_to_lab_groups
+
+bash fonts.sh
+bash dotfiles.sh
+
+cat << "EOF"
+
+✅ Setup finished. Remaining manual steps:
+  1. Log out and back in to apply the docker, libvirt and kvm groups
+  2. Run "sudo tailscale up" to join your tailnet
+  3. Run "kvm-ok" to check that virtualization is enabled in the BIOS
+EOF
