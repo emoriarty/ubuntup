@@ -19,10 +19,65 @@ Run it as your own user, not with `sudo`: the script asks for your password when
 
 ### After the install
 
-1. Log out and back in, so that the `docker`, `libvirt` and `kvm` groups apply.
-2. Run `sudo tailscale up` to join your Tailscale network.
-3. Run `kvm-ok` to check that virtualization is enabled in the BIOS. On AMD machines the option is usually called SVM.
-4. Open tmux and press `Ctrl+s`, then `I`, to install its plugins.
+These steps need your accounts or a decision from you, so `run.sh` does not do them. Follow them in order.
+
+1. **Restart.** This applies the `docker`, `libvirt` and `kvm` groups.
+2. **Check virtualization** with `kvm-ok`. If it fails, enable it in the BIOS. On AMD machines the option is usually called SVM.
+3. **Set up SSH access.** See [Remote access](#remote-access).
+4. **Sign in to 1Password.**
+5. **Tell git who you are:**
+
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
+
+6. **Install the tmux plugins:** open tmux and press `Ctrl+s`, then `I`.
+7. **Prepare Neovim:** follow the [Neovim steps in the dotfiles](https://github.com/emoriarty/dotfiles#neovim).
+8. **Try herdr:** run `herdr` in a new terminal. Alacritty opens tmux, so herdr runs inside it there.
+
+## Remote access
+
+SSH works through [Tailscale SSH](https://tailscale.com/docs/features/tailscale-ssh). Only devices signed in to your Tailscale network can connect, you do not open ports on the router, and there are no SSH keys to create, copy or keep in a repository.
+
+### On this machine
+
+1. Join your network and turn on SSH. The command prints a link where you sign in:
+
+   ```bash
+   sudo tailscale up --ssh
+   ```
+
+   If the machine already joined the network, run `sudo tailscale set --ssh` instead.
+
+2. Stop the machine from suspending when nobody is using it, because a suspended machine does not answer:
+
+   ```bash
+   gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing
+   ```
+
+3. Note its name, which is in the first line of `tailscale status`.
+
+If you encrypt the disk, the machine asks for the passphrase each time it starts, and you cannot connect until someone types it.
+
+### From another computer or phone
+
+Install [Tailscale](https://tailscale.com/download), sign in with the same account, and connect:
+
+```bash
+ssh your-user@machine-name
+```
+
+Tailscale may ask you to confirm in the browser. On a computer where you cannot install anything, open the [Tailscale machines page](https://login.tailscale.com/admin/machines) and use its [SSH console](https://tailscale.com/docs/features/tailscale-ssh/tailscale-ssh-console).
+
+### From Claude
+
+Claude's cloud sessions do not use SSH. They reach this machine through Remote Control, which makes only outgoing connections:
+
+1. Install [Claude Desktop for Linux](https://code.claude.com/docs/en/desktop-linux) and sign in.
+2. In **Settings > Claude Code > Remote Control**, turn it on and add the folders that Claude may work in.
+
+Without a desktop, run `claude remote-control` in the project folder instead. See the [Remote Control documentation](https://code.claude.com/docs/en/remote-control).
 
 ## What `run.sh` does
 
@@ -42,10 +97,12 @@ Run it as your own user, not with `sudo`: the script asks for your password when
 | --- | --- |
 | Alacritty | Terminal emulator |
 | tmux and tpm | Terminal sessions and panes, and the tmux plugin manager |
+| herdr | Terminal sessions and panes for coding agents, installed with mise |
 | Neovim | Text editor |
 | Starship | Shell prompt |
 | fzf | Fuzzy finder |
 | bat | `cat` with syntax highlighting; the command is `batcat` on Ubuntu |
+| ripgrep | Fast text search, used by Neovim |
 | tree | Shows folders as a tree |
 | wl-clipboard | Copy and paste from the terminal on Wayland |
 
@@ -69,7 +126,7 @@ Run it as your own user, not with `sudo`: the script asks for your password when
 | OVMF and swtpm | Virtual UEFI and TPM, required by Windows 11 guests |
 | cpu-checker | Provides `kvm-ok` |
 | Ansible | Configures the servers from this machine |
-| Tailscale | Private network between your machines |
+| Tailscale | Private network between your machines, and SSH access to this one |
 
 ### Utilities
 

@@ -68,6 +68,8 @@ cat << "EOF"
 
 ✅ Setup finished. Remaining manual steps:
   1. Log out and back in to apply the docker, libvirt and kvm groups
-  2. Run "sudo tailscale up" to join your tailnet
+  2. Run "sudo tailscale up --ssh" to join your tailnet and allow SSH from it
   3. Run "kvm-ok" to check that virtualization is enabled in the BIOS
+
+See "After the install" in README.md for the details and the other steps.
 EOF
