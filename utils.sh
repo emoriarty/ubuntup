@@ -78,13 +78,6 @@ function install_extended_package() {
 }
 
 
-function install_lazygit() {
-	LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | \grep -Po '"tag_name": *"v\K[^"]*')
-	curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
-	tar xf lazygit.tar.gz lazygit
-	sudo install lazygit -D -t /usr/local/bin/
-}
-
 function install_lazydocker() {
   curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | sudo DIR="/usr/local/bin" bash
 }
@@ -119,3 +112,42 @@ function install_1password() {
   sudo apt install -y 1password
 }
 
+# Prints the Ubuntu release codename, also on derivatives such as Linux Mint
+function ubuntu_codename() {
+  (. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+}
+
+# https://docs.docker.com/engine/install/ubuntu/
+function install_docker() {
+  sudo install -dm 755 /etc/apt/keyrings
+  sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  sudo chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(ubuntu_codename) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+  sudo apt update
+  sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+}
+
+# https://pkgs.tailscale.com/stable
+function install_tailscale() {
+  local base_url
+  base_url="https://pkgs.tailscale.com/stable/ubuntu/$(ubuntu_codename)"
+
+  sudo install -dm 755 /usr/share/keyrings
+  sudo curl -fsSL "$base_url.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg
+  sudo curl -fsSL "$base_url.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list
+  sudo apt update
+  sudo apt install -y tailscale
+}
+
+# Lets the current user manage containers and VMs without sudo.
+# Membership in the docker group is equivalent to root access.
+function add_user_to_lab_groups() {
+  local user group
+  user="$(id -un)"
+
+  for group in docker libvirt kvm; do
+    if getent group "$group" > /dev/null; then
+      sudo usermod -aG "$group" "$user"
+    fi
+  done
+}

@@ -1,3 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+
 # ------------------------------------------------------------------------------
 # Install MesloLGS Nerd Font
 # ------------------------------------------------------------------------------
@@ -11,7 +14,7 @@ mkdir -p "$NERD_FONT_DIR"
 cd "$NERD_FONT_DIR"
 
 # Download and unzip the font if not already installed
-if [ ! -f "${NERD_FONT_DIR}/MesloLGS NF Regular.ttf" ]; then
+if [ ! -f "${NERD_FONT_DIR}/MesloLGSNerdFont-Regular.ttf" ]; then
   wget -q --show-progress "$NERD_FONT_URL" -O Meslo.zip
   unzip -o Meslo.zip
   rm Meslo.zip

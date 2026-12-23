@@ -1,9 +1,11 @@
-clear
+#!/bin/bash
+
+# Optional: run.sh does not call this script because mise also manages Ruby.
 
 # Exit on any error
 set -e
 
-local RBENV_ROOT="$HOME/.rbenv"
+RBENV_ROOT="$HOME/.rbenv"
 
 # Install rbenv if not present
 if [ -d "$RBENV_ROOT" ]; then
