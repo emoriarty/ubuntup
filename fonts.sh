@@ -1,26 +1,27 @@
 #!/bin/bash
 set -euo pipefail
 
-# ------------------------------------------------------------------------------
-# Install MesloLGS Nerd Font
-# ------------------------------------------------------------------------------
+FONTS_DIR="$HOME/.local/share/fonts"
+NERD_FONTS_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
 
-echo "Installing MesloLGS Nerd Font..."
+# Downloads a Nerd Font unless the given file from its archive is already there
+install_nerd_font() {
+  local archive="$1" font_dir="$FONTS_DIR/$2" check_file="$3"
 
-NERD_FONT_DIR="$HOME/.local/share/fonts/MesloLGS"
-NERD_FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.zip"
+  if [ -f "$font_dir/$check_file" ]; then
+    echo "$archive Nerd Font already installed. Skipping..."
+    return
+  fi
 
-mkdir -p "$NERD_FONT_DIR"
-cd "$NERD_FONT_DIR"
+  echo "Installing $archive Nerd Font..."
+  mkdir -p "$font_dir"
+  wget -q --show-progress "$NERD_FONTS_URL/$archive.zip" -O "$font_dir/$archive.zip"
+  unzip -oq "$font_dir/$archive.zip" -d "$font_dir"
+  rm "$font_dir/$archive.zip"
+  fc-cache -f
+  echo "$archive Nerd Font installed successfully."
+}
 
-# Download and unzip the font if not already installed
-if [ ! -f "${NERD_FONT_DIR}/MesloLGSNerdFont-Regular.ttf" ]; then
-  wget -q --show-progress "$NERD_FONT_URL" -O Meslo.zip
-  unzip -o Meslo.zip
-  rm Meslo.zip
-  fc-cache -fv > /dev/null
-  echo "MesloLGS Nerd Font installed successfully."
-else
-  echo "MesloLGS Nerd Font already installed. Skipping..."
-fi
-
+install_nerd_font Meslo MesloLGS MesloLGSNerdFont-Regular.ttf
+# Used by the Alacritty configuration in the dotfiles
+install_nerd_font FiraCode FiraCode FiraCodeNerdFontMono-Retina.ttf
