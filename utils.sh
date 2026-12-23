@@ -99,6 +99,11 @@ function install_mise() {
   sudo apt install -y mise
 }
 
+# https://herdr.dev/docs/install/
+function install_herdr() {
+  mise use --global herdr
+}
+
 function install_1password() {
   sudo apt update -y && sudo apt install -y gpg sudo wget curl
   sudo install -dm 755 /usr/share/keyrings
