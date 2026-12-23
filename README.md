@@ -6,6 +6,14 @@ The target is **Ubuntu 26.04 LTS Desktop** on an x86-64 machine. Some packages, 
 
 Server configuration is out of scope for this repository.
 
+## Before you erase the old system
+
+Copy these somewhere private, because this repository cannot bring them back:
+
+- `~/.ssh`, if you want to keep your keys or the names in `~/.ssh/config`.
+- The `.env` files and other secrets of your projects.
+- Work that you have not pushed, and local databases.
+
 ## Usage
 
 ```bash
@@ -15,27 +23,41 @@ cd ubuntup
 ./run.sh
 ```
 
-Run it as your own user, not with `sudo`: the script asks for your password when it needs it. You can run it again at any time, because it skips whatever is already installed.
+Run it as your own user, from a terminal on the desktop and not with `sudo`. It starts by asking for the name and email that git writes in your commits. It may ask for your password more than once.
+
+### Running it again
+
+You can run it at any time, for example to update everything or after an error. Each run:
+
+- **Updates** the apt packages, the tools installed with mise, the dotfiles and the tmux plugins.
+- **Installs or finishes** whatever is missing or was left halfway.
+- **Leaves alone** the rest: your git identity, the Node.js and Ruby versions you use, and any local change in `~/dotfiles`.
+
+To get the latest version of these scripts first, run `git pull`.
 
 ### After the install
 
 These steps need your accounts or a decision from you, so `run.sh` does not do them. Follow them in order.
 
-1. **Restart.** This applies the `docker`, `libvirt` and `kvm` groups.
+1. **Restart.** This applies the `docker`, `libvirt` and `kvm` groups, and the new keyboard and shell settings.
 2. **Check virtualization** with `kvm-ok`. If it fails, enable it in the BIOS. On AMD machines the option is usually called SVM.
-3. **Set up SSH access.** See [Remote access](#remote-access).
+3. **Join Tailscale** to reach this machine from others. See [Remote access](#remote-access).
 4. **Sign in to 1Password.**
-5. **Tell git who you are:**
+5. **Give GitHub an SSH key.** Create one for this machine, or copy your old one to `~/.ssh`:
 
    ```bash
-   git config --global user.name "Your Name"
-   git config --global user.email "you@example.com"
+   ssh-keygen -t ed25519
+   cat ~/.ssh/id_ed25519.pub
    ```
 
-6. **Install the tmux plugins:** open tmux and press `Ctrl+s`, then `I`.
-7. **Prepare Neovim:** follow the [Neovim steps in the dotfiles](https://github.com/emoriarty/dotfiles#neovim).
-8. **Sign in to Claude:** run `claude` and follow the link. Then see [Talk to Claude](#talk-to-claude) and [Remote access from Claude](#from-claude).
-9. **Try herdr:** run `herdr` in a new terminal. Alacritty opens tmux, so herdr runs inside it there.
+   Add the line it prints to your [GitHub keys](https://github.com/settings/keys), then check it with `ssh -T git@github.com`. If you had a `~/.ssh/config`, bring back only the servers you still use, and never add it to a public repository.
+6. **Open Neovim once** with `nvim` and wait: it downloads the language servers. `:Mason` shows the progress. For Ruby projects, see also the [Neovim section of the dotfiles](https://github.com/emoriarty/dotfiles#neovim).
+7. **Sign in to Claude:** run `claude` and follow the link. Then see [Talk to Claude](#talk-to-claude) and [Remote access from Claude](#from-claude).
+8. **Clone your projects** and put their `.env` files back.
+9. **Connect the NAS:** in Files, open **Network** and enter `smb://` followed by the name or address of the NAS.
+10. **Choose your keyboard layout** in **Settings > Keyboard**, if you did not do it when you installed Ubuntu.
+
+To try herdr, run `herdr`. Alacritty opens tmux, so herdr runs inside it there.
 
 ## Remote access
 
@@ -51,13 +73,9 @@ SSH works through [Tailscale SSH](https://tailscale.com/docs/features/tailscale-
 
    If the machine already joined the network, run `sudo tailscale set --ssh` instead.
 
-2. Stop the machine from suspending when nobody is using it, because a suspended machine does not answer:
+2. Note its name, which is in the first line of `tailscale status`.
 
-   ```bash
-   gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing
-   ```
-
-3. Note its name, which is in the first line of `tailscale status`.
+`run.sh` already stops the machine from suspending by itself while it is plugged in, because a suspended machine does not answer.
 
 If you encrypt the disk, the machine asks for the passphrase each time it starts, and you cannot connect until someone types it.
 
@@ -92,11 +110,14 @@ Anthropic's servers transcribe the audio. See the [voice dictation documentation
 
 ## What `run.sh` does
 
-1. Updates and upgrades the system packages.
-2. Installs the tools listed below.
-3. Adds your user to the `docker`, `libvirt` and `kvm` groups, so that you can use containers and virtual machines without `sudo`.
-4. Installs the MesloLGS and FiraCode Nerd Fonts (`fonts.sh`).
-5. Clones the dotfiles into `~/dotfiles` and links them with Stow (`dotfiles.sh`).
+1. Asks for your git name and email, if they are not set.
+2. Updates the system packages and installs the tools listed below.
+3. Installs Node.js and Ruby with mise, if you have no global version of them.
+4. Adds your user to the `docker`, `libvirt` and `kvm` groups, so that you can use containers and virtual machines without `sudo`.
+5. Installs the MesloLGS and FiraCode Nerd Fonts (`fonts.sh`).
+6. Clones or updates the dotfiles in `~/dotfiles` and links them with Stow (`dotfiles.sh`).
+7. Creates your PostgreSQL user, uses Caps Lock as Ctrl and turns off automatic suspend while plugged in (`settings.sh`).
+8. Installs the tmux and Neovim plugins (`plugins.sh`).
 
 > **Security:** membership in the `docker` group is equivalent to root access. Ports published by a container also bypass `ufw` rules.
 
@@ -125,6 +146,7 @@ Anthropic's servers transcribe the audio. See the [voice dictation documentation
 | Claude Code | Claude in the terminal, from the stable channel; the command is `claude` |
 | Claude Desktop | Claude as a desktop app, in beta for Linux |
 | mise | Language versions, environment variables and tasks |
+| Node.js and Ruby | Installed with mise: the LTS version of Node.js and the latest Ruby |
 | PostgreSQL and SQLite | Databases |
 | build-essential, pkg-config and `-dev` libraries | Compile programs and languages such as Ruby or Python |
 
@@ -133,7 +155,7 @@ Anthropic's servers transcribe the audio. See the [voice dictation documentation
 | Tool | Purpose |
 | --- | --- |
 | Docker Engine, Buildx and Compose | Containers, from Docker's official repository |
-| lazydocker | Terminal UI for Docker |
+| lazydocker | Terminal UI for Docker, installed with mise |
 | KVM/QEMU and libvirt | Virtual machines |
 | virt-manager, `virsh` and `virt-install` | Manage virtual machines from the desktop or the terminal |
 | OVMF and swtpm | Virtual UEFI and TPM, required by Windows 11 guests |
@@ -156,7 +178,7 @@ Anthropic's servers transcribe the audio. See the [voice dictation documentation
 
 `dotfiles.sh` links the configuration for Neovim, tmux, EditorConfig, Starship, Alacritty and Bash. If a file with the same name already exists, such as the `~/.bashrc` that Ubuntu creates, it is renamed to `<file>.backup-<timestamp>` first.
 
-If `~/dotfiles` already exists, the script does not update it. Run `git pull` there to get new changes.
+If `~/dotfiles` already exists, the script gets the new changes from GitHub. If they conflict with changes you made there, it keeps yours and shows a warning.
 
 ## Files
 
@@ -167,11 +189,14 @@ If `~/dotfiles` already exists, the script does not update it. Run `git pull` th
 | `utils.sh` | Install functions |
 | `fonts.sh` | MesloLGS and FiraCode Nerd Fonts |
 | `dotfiles.sh` | Clones and links the dotfiles |
+| `settings.sh` | PostgreSQL user, keyboard and suspend settings |
+| `plugins.sh` | tmux and Neovim plugins |
 | `ruby.sh` | Optional: installs rbenv. `run.sh` does not call it, because mise also manages Ruby |
 
 ## Adding a tool
 
 - **Available in apt:** add it to the matching list in `packages.conf`.
+- **Available in mise:** add it to `MISE_TOOLS` in `packages.conf`.
 - **Needs a custom install:** add it to `EXTENDED_DEV_TOOLS` and create an `install_<name>` function in `utils.sh`. If it does not provide a command with that name, use `name::path` to say which file or folder to check.
 
 Update the tables in this README in the same change.

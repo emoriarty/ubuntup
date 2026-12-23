@@ -11,18 +11,23 @@ This is an Ubuntu development environment setup automation tool. It installs sys
 The codebase follows a modular bash scripting architecture:
 
 - **run.sh**: Main entry point that orchestrates the setup process
-- **packages.conf**: Configuration file defining package arrays (SYSTEM_UTILS, DEV_TOOLS, VIRTUALIZATION_TOOLS, EXTENDED_DEV_TOOLS)
+- **packages.conf**: Configuration file defining package arrays (SYSTEM_UTILS, DEV_TOOLS, VIRTUALIZATION_TOOLS, MISE_TOOLS, MISE_LANGUAGES, EXTENDED_DEV_TOOLS)
 - **utils.sh**: Utility functions library containing installation helpers
 - **dotfiles.sh**: Manages dotfiles installation via stow from the emoriarty/dotfiles repository
 - **fonts.sh**: Installs the MesloLGS and FiraCode Nerd Fonts (Alacritty uses FiraCode)
+- **settings.sh**: Creates the PostgreSQL user and changes the keyboard and suspend settings
+- **plugins.sh**: Installs the tmux and Neovim plugins that the dotfiles ask for
 - **ruby.sh**: Optional, sets up rbenv and ruby-build. `run.sh` does not call it because mise also manages Ruby
 
 ### Package Installation Strategy
 
-The system uses two distinct installation approaches:
+The scripts must be idempotent: a new run updates what is installed, finishes what is missing and changes nothing else. It must never overwrite a choice that the user made.
+
+The system uses three distinct installation approaches:
 
 1. **Standard packages** (via `install_package`): Uses dpkg to check if packages are installed, then installs via apt
 2. **Extended packages** (via `install_extended_package`): Supports custom installation functions and path-based verification using the `::` separator syntax (e.g., `tpm::~/.tmux/plugins/tpm`)
+3. **mise tools** (via `install_mise_tools` and `install_mise_languages`): MISE_TOOLS are updated on every run; MISE_LANGUAGES are installed only if there is no global version
 
 For extended packages, the system looks for a corresponding `install_<package_name>` function (e.g., `install_docker`, `install_mise`). If the package uses path verification (contains `::`), it checks file/directory existence instead of command availability.
 
@@ -33,14 +38,14 @@ For extended packages, the system looks for a corresponding `install_<package_na
 ```
 
 This will:
-1. Update and upgrade apt packages
-2. Install system utilities from SYSTEM_UTILS array
-3. Install development tools from DEV_TOOLS array
-4. Install KVM and virt-manager from VIRTUALIZATION_TOOLS array
-5. Install extended development tools from EXTENDED_DEV_TOOLS array
+1. Ask for the git name and email if they are not set
+2. Finish interrupted installs, then update and upgrade apt packages
+3. Install the packages from the SYSTEM_UTILS, DEV_TOOLS and VIRTUALIZATION_TOOLS arrays
+4. Install extended development tools from EXTENDED_DEV_TOOLS array
+5. Install and update the mise tools, and install the missing languages
 6. Clean up apt cache
 7. Add the user to the docker, libvirt and kvm groups
-8. Run fonts.sh and dotfiles.sh
+8. Run fonts.sh, dotfiles.sh, settings.sh and plugins.sh
 
 ## Testing Changes
 
